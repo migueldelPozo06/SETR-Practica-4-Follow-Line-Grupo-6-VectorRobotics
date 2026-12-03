@@ -8,5 +8,6 @@ Control robot (arduino):
 * Tarea 5: Comunicación;  prioridad: 1; comunication.hpp / .cpp  
 
 Comunicación (esp32):  
-* Tarea 1: Comunicación alto;  prioridad: 1 ; comunication_esp.hpp / .cpp  
-* Tarea 2: Comunicación bajo;  prioridad: 0; comunication_esp.hpp / .cpp  
+* Tarea 1: Comunicación alto;  prioridad: 1 ; MQTTComunications.hpp / .cpp  
+* Tarea 2: Comunicación bajo;  prioridad: 0; MQTTComunications.hpp / .cpp
+* Tarea 3: Comunicacion serial; prioridad: 2; SerialComunication.hpp / .cpp
