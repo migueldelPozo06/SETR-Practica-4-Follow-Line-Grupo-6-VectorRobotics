@@ -1,13 +1,12 @@
-# SETR-Practica-4-Follow-Line-Grupo-6-VectorRobotics
+# SETR-Practica-4-Follow-Line-Grupo-6-VectorRobotics  
 
-Prioridad de las tareas que se van a definir con RTOS:
+Control robot (arduino):  
+* Tarea 1: infrarrojo; prioridad: 4; sensor.hpp /.cpp  
+* Tarea 2: Ultrasonido;  prioridad: 3; sensor.hpp /.cpp  
+* Tarea 3: Led;  prioridad: 0; actuator.hpp /.cpp  
+* Tarea 4: Motores;  prioridad: 2; actuator.hpp /.cpp  
+* Tarea 5: Comunicación;  prioridad: 1; comunication.hpp / .cpp  
 
-Movimiento
-	Tarea 1: infrarrojo; 3
-	Tarea 2: Ultrasonido; 2
-	Tarea 3: Led; 0
-	Tarea 4: Motores; 1
-
-Comunicación
-	Tarea 1: Comunicación alto; 1
-	Tarea 2: Comunicación bajo; 0
+Comunicación (esp32):  
+* Tarea 1: Comunicación alto;  prioridad: 1 ; comunication_esp.hpp / .cpp  
+* Tarea 2: Comunicación bajo;  prioridad: 0; comunication_esp.hpp / .cpp  
