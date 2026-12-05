@@ -24,3 +24,18 @@ Comunicación (esp32):
     * STOP_LINE_SEARCH
 
 * Tarea 3: Comunicacion serial; prioridad: 2; SerialComunication.hpp / .cpp
+
+
+Mensajes entre controladores y su significado:
+  *Lo que envía ESP32 y espera el arduino:
+    *{R} Ready: el ESP32 tiene WiFi y MQTT 
+    
+  *Lo que envía el Arduino (y espera tu ESP32)
+    *{S}	Start: empieza la vuelta	Corresponde a START_LAP	
+    *{L}	Lost: línea perdida	- Corresponde a LINE_LOST	
+    *{I}	Init: empieza la búsqueda de línea	- Corresponde a INIT_LINE_SEARCH	
+    *{T}	Termina la búsqueda (stop)	- Corresponde a STOP_LINE_SEARCH	
+    *{F}	Found: línea encontrada  - Corresponde a LINE_FOUND	
+    *{O:8}	Obstacle: obstáculo a 8 cm	- Corresponde a OBSTACLE_DETECTED	
+    *{V:72.10}	Visible: línea vista el 72,10 % de las lecturas	- Corresponde a VISIBLE_LINE	
+    *{E}	End: fin de la vuelta - Corresponde a	END_LAP	
