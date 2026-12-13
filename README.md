@@ -30,7 +30,7 @@ Mensajes entre controladores y su significado:
   * Lo que envía ESP32 y espera el arduino:
     * {R} Ready: el ESP32 tiene WiFi y MQTT 
     
-  * Lo que envía el Arduino (y espera tu ESP32)
+  * Lo que envía el Arduino y espera el ESP32
     * {S}	Start: empieza la vuelta	Corresponde a START_LAP	
     * {L}	Lost: línea perdida	- Corresponde a LINE_LOST	
     * {I}	Init: empieza la búsqueda de línea	- Corresponde a INIT_LINE_SEARCH	
