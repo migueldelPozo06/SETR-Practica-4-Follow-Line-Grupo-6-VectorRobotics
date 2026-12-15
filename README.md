@@ -39,3 +39,17 @@ Mensajes entre controladores y su significado:
     * {O:8}	Obstacle: obstáculo a 8 cm	- Corresponde a OBSTACLE_DETECTED	
     * {V:72.10}	Visible: línea vista el 72,10 % de las lecturas	- Corresponde a VISIBLE_LINE	
     * {E}	End: fin de la vuelta - Corresponde a	END_LAP	
+
+## 1. Introducción
+## 2. Descripción del hardware utilizado
+## 3. Desarrollo del controlador de motores (Arduino)
+## 4. Desarrollo de la comunicación IoT (ESP32)
+## 5. Comunicación del los microcontroladores
+## 6. Pruebas y resultados finales
+## 7. Problemas y dificultades
+## 8. Conclusiones
+## 9. Bibliografía y referencias
+[Enunciado de la practica](https://gitlab.eif.urjc.es/roberto.calvo/setr/-/wikis/P4FollowLine)  
+[Pagina de arduino]()   
+[Github de freeRtos]()  
+[Github de mqtt adafruit]()  
