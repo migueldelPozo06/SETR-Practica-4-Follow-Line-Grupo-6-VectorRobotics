@@ -41,12 +41,15 @@ Mensajes entre controladores y su significado:
     * {E}	End: fin de la vuelta - Corresponde a	END_LAP	
 
 ## 1. Introducción
+  Esta práctica consiste en un robot sigue líneas con comunicaciones IoT, formado por un Arduino UNO (que se encarga del movimiento del robot y de marcar el estado del robot) y un ESP32-CAM (encargado en ver los estados y comunicarlos). El Arduino ejecuta las tareas de sensores y motores y, cuando ocurre un evento (inicio de vuelta, línea perdida, obstáculo...), se lo envía al ESP32 por el puerto serie. El ESP32 lo convierte en un mensaje JSON y lo publica por MQTT en el servidor de la asignatura.
 ## 2. Desarrollo del controlador de motores (Arduino)
 ## 3. Desarrollo de la comunicación IoT (ESP32)
+  
 ## 4. Comunicación del los microcontroladores
 ## 5. Pruebas y resultados finales
 ## 6. Problemas y dificultades
 ## 7. Conclusiones
+  
 ## 8. Bibliografía y referencias
 [Enunciado de la practica](https://gitlab.eif.urjc.es/roberto.calvo/setr/-/wikis/P4FollowLine)  
 [Pagina de arduino]()   
