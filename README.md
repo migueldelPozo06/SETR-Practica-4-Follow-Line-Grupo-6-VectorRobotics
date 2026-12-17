@@ -41,14 +41,13 @@ Mensajes entre controladores y su significado:
     * {E}	End: fin de la vuelta - Corresponde a	END_LAP	
 
 ## 1. Introducción
-## 2. Descripción del hardware utilizado
-## 3. Desarrollo del controlador de motores (Arduino)
-## 4. Desarrollo de la comunicación IoT (ESP32)
-## 5. Comunicación del los microcontroladores
-## 6. Pruebas y resultados finales
-## 7. Problemas y dificultades
-## 8. Conclusiones
-## 9. Bibliografía y referencias
+## 2. Desarrollo del controlador de motores (Arduino)
+## 3. Desarrollo de la comunicación IoT (ESP32)
+## 4. Comunicación del los microcontroladores
+## 5. Pruebas y resultados finales
+## 6. Problemas y dificultades
+## 7. Conclusiones
+## 8. Bibliografía y referencias
 [Enunciado de la practica](https://gitlab.eif.urjc.es/roberto.calvo/setr/-/wikis/P4FollowLine)  
 [Pagina de arduino]()   
 [Github de freeRtos]()  
