@@ -1,9 +1,16 @@
-void setup() {
-  // put your setup code here, to run once:
+#include "MQTTComunications.hpp"
+#include "SerialComunication.hpp"
 
+void setup() {
+  Serial.begin(115200);
+  initSerial();
+  initMQTT();
+
+  xTaskCreate(taskSerial,   "Serial",   4096, NULL, 2, NULL);
+  xTaskCreate(taskMQTTHigh, "MQTTHigh", 8192, NULL, 1, NULL);
+  xTaskCreate(taskMQTTLow,  "MQTTLow",  8192, NULL, 0, NULL);
 }
 
 void loop() {
-  // put your main code here, to run repeatedly:
 
 }
