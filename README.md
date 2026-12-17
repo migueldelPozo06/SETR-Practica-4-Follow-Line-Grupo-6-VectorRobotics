@@ -67,8 +67,8 @@ Mensajes entre controladores y su significado:
   ### Mensajes MQTT
   Los mensajes publicados se envian con el formato JSON, pero se construyen con sprintf sobre un texto de 150 caracteres, sin hacer uso de la librería JSON
 
-  ### Conexión y reeconexión a internet
-  Cuando el sistema se encuentra fuera de la vuelta, cada tarea MQTT comprueba su conexión y la recupera en caso de haberla perdido. Y durante la vuelta, si un envía da error, se reconecta a la red y lo vuelve a intentar. Además, la conexión al Wifi requiere de un documento secrets.h que contenga a traves de defines: el usuario visible (EAP_IDENTITY), el usuario de la cuenta de eduroam (EAP_USERNAME) y la contraseña de dicha cuenta (EAP_PASSWORD) con el fin de funcionar. Este archivo no se añadido por temas de seguridad
+  ### Conexión y reconexión a internet
+  Cuando el sistema se encuentra fuera de la vuelta, cada tarea MQTT comprueba su conexión y la recupera en caso de haberla perdido. Y durante la vuelta, si un envío da error, se reconecta a la red y lo vuelve a intentar. Además, la conexión al Wifi requiere de un documento secrets.h que contenga a traves de defines: el usuario visible (EAP_IDENTITY), el usuario de la cuenta de eduroam (EAP_USERNAME) y la contraseña de dicha cuenta (EAP_PASSWORD) con el fin de funcionar. Este archivo no se añadido por temas de seguridad
   
 ## 4. Comunicación del los microcontroladores
   Los microcontroladores se comunican entre ellos a través del uso de UART, debido a como recibimos el coche ya prediseñado se opto por este método ya que las conexiones del coche no permitían hacer uso del método SPI, y los otros métodos eran mas complicados de lo necesario para la práctica.
