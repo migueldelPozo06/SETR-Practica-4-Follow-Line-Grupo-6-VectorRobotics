@@ -129,7 +129,7 @@ En la practica se han encontrado varios problemas:
   
 ## 8. Bibliografía y referencias
 [Enunciado de la practica](https://gitlab.eif.urjc.es/roberto.calvo/setr/-/wikis/P4FollowLine)  
-[Pagina de arduino](https://www.arduino.cc/)   
-[Github de freeRtos](https://github.com/feilipu/Arduino_FreeRTOS_Library)  
-[Github de mqtt adafruit](https://github.com/adafruit/Adafruit_MQTT_Library)
+[Pagina de Arduino](https://www.arduino.cc/)   
+[Github de FreeRTOS](https://github.com/feilipu/Arduino_FreeRTOS_Library)  
+[Github de MQTT adafruit](https://github.com/adafruit/Adafruit_MQTT_Library)  
 [Github libreria FastLed](https://github.com/FastLED/FastLED)
