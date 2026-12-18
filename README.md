@@ -41,7 +41,7 @@ Mensajes entre controladores y su significado:
     * {E}	End: fin de la vuelta - Corresponde a	END_LAP	
 
 ## 1. Introducción
-  Esta práctica consiste en desarrollar un robot sigue líneas con comunicaciones IoT, formado por un Arduino UNO (que se encarga del movimiento del robot y de marcar el estado del robot) y un ESP32-CAM (encargado en ver los estados y comunicarlos). El Arduino ejecuta las tareas de sensores y motores y, cuando ocurre un evento (inicio de vuelta, línea perdida, obstáculo...), se lo envía al ESP32 por el puerto serie. El ESP32 lo convierte en un mensaje JSON y lo publica por MQTT en el servidor de la asignatura.
+  Esta práctica consiste en desarrollar un robot sigue líneas con comunicaciones IoT, formado por un Arduino UNO (que se encarga del movimiento del robot y de marcar el estado del robot) y un ESP32-CAM (encargado de recibir los estados y comunicarlos). El Arduino ejecuta las tareas de sensores y motores y, cuando ocurre un evento (inicio de vuelta, línea perdida, obstáculo...), se lo envía al ESP32 por el puerto serie. El ESP32 lo convierte en un mensaje JSON y lo publica por MQTT en el servidor de la asignatura.
   
 ## 2. Desarrollo del controlador de motores (Arduino)
 
@@ -49,35 +49,36 @@ Mensajes entre controladores y su significado:
 ## 3. Desarrollo de la comunicación IoT (ESP32)
   ### Librerías
   En esta parte del código utilizamos solamente 3 librerías:
-  * **Wifi.h**: que se usa para crear las conexiones a internet o siendo, mas especificos a nuestro caso, a eduroam.
+  * **WiFi.h**: que se usa para crear las conexiones a internet o siendo, mas especificos a nuestro caso, a eduroam.
   * **Adafruit_MQTT.h** y **Adafruit_MQTT_Client.h**: que son las librerias que nos permiten crear el cliente de MQTT y publicar los mensajes.
-  * **FreeRtos**, libreria necesaria para poder utilizar un sistema operativo en tiempo real, en el caso del esp32 ya viene instalado, por lo que no se necesita añadir librerias externas.
+  * **FreeRtos**, libreria necesaria para poder utilizar un sistema operativo de tiempo real, en el caso del esp32 ya viene instalado, por lo que no se necesita añadir librerias externas.
 
   ### Tareas
   En esta parte del código encontramos tres tareas: 
-  * **taskSerial**, con prioridad 2: Que se encarga de la comunicación entre el Arduino y el ESP32, recibiendo los mensajes para saber que publicar y comunicandole al arduino con cuando esta el sistema conectado al wifi y a MQTT.  
+  * **taskSerial**, con prioridad 2: Que se encarga de la comunicación entre el Arduino y el ESP32, recibiendo los mensajes para saber que publicar y comunicandole al arduino cuando esta el sistema conectado al wifi y a MQTT.  
   * **taskMQTTHigh**, con prioridad 1: Que se encarga de publicar los mensajes mas importantes: START_LAP, LINE_LOST, LINE_FOUND, OBSTACLE_DETECTED y END_LAP.  
   * **taskMQTTLow**, con prioridad 0: Que se encarga de publicar los mensajes menos importantes: PING, VISIBLE_LINE, INIT_LINE_SEARCH y STOP_LINE_SEARCH.  
 
-  Otra informacion importante acerca de las tareas incluye que la taskSerial tiene la prioridad mas alta debido a la importancia de no perder tramas del Arduino, y que cada tarea MQTT tiene su propio cliente y publicador para evitar compartir la conexion red y evitar problemas de sobreexplotar dicha red.
+  Otra informacion importante acerca de las tareas incluye que la taskSerial tiene la prioridad mas alta debido a la importancia de no perder tramas del Arduino, y que cada tarea MQTT tiene su propio cliente y publicador lo que permite tener dos clientes independientes de MQTT, evitando tener un mismo objeto de comunicacion MQTT.
 
   ### Comunicación entre tareas
-  Las tareas se comunican a traves de variables globales volatile. La tarea serie, al recibir una trama del Arduino, activa un aviso, y la tareas MQTT correspondiente lo ve, lo desactiva y publica el mensaje
+  
+  Las tareas se comunican utilizando variables globales compartidas definidas como volatile para evitar que el compilador aplique optimizaciones y pueda haber problemas al compartir valores entre tareas, auque definir las variables como volatile no garantizan sincronizacion. La tarea **serial** al recibir una trama desde el Arduino, activa un aviso y al tarea MQTT correspondiente lo detecta, desactiva el aviso y publica un mensaje a traves de MQTT.
 
   ### Mensajes MQTT
-  Los mensajes publicados se envian con el formato JSON, pero se construyen con sprintf sobre un texto de 150 caracteres, sin hacer uso de una libreria para JSON.
+  Los mensajes publicados se envian con el formato JSON, pero se construyen con la funcion sprintf, utilizando un buffer de 150 caracteres, sin hacer uso de una libreria para JSON.
 
   ### Conexión y reconexión a internet
-  Cuando el sistema se encuentra fuera de la vuelta, cada tarea MQTT comprueba su conexión y la recupera en caso de haberla perdido. Y durante la vuelta, si un envío da error, se reconecta a la red y lo vuelve a intentar. Además, la conexión al Wifi requiere de un documento secrets.h que contenga a traves de defines: el usuario visible (EAP_IDENTITY), el usuario de la cuenta de eduroam (EAP_USERNAME) y la contraseña de dicha cuenta (EAP_PASSWORD) con el fin de funcionar. Este archivo no se añadido por temas de seguridad
+  Cuando el sistema se encuentra fuera de una vuelta, cada tarea MQTT comprueba su conexión y la recupera en caso de haberla perdido. Y durante la vuelta, si se prooduce un error al enviar un paquete, se reconecta a la red y intenta reconectarse antes de enviar el mensaje. Además, la conexión al Wifi requiere de un documento secrets.h que contenga a traves de defines: el usuario visible (EAP_IDENTITY), el usuario de la cuenta de eduroam (EAP_USERNAME) y la contraseña de dicha cuenta (EAP_PASSWORD) con el fin de funcionar. Este archivo no se añadido por temas de seguridad
   
 ## 4. Comunicación del los microcontroladores
   Los microcontroladores se comunican entre ellos a través del uso de UART, debido a como recibimos el coche ya prediseñado se opto por este método ya que las conexiones del coche no permitían hacer uso del protocolo SPI, y los otros métodos eran mas complicados de lo necesario para la práctica.
 
   ### Conexión entre maquinas
-  El Arduino y el ESP32 se comunicaban entre ellos a través de un segundo puerto serie, por el que se enviaban tramas para comunicar en que estado se encuentra el coche.
+  El Arduino y el ESP32 se comunicaban entre ellos a través del puerto serie (segundo puerto seria para el esp32 ya que en esp32 se disponen de dos puertos serial y el primero se ha usado para depuracion), por el que se enviaban tramas para comunicar en que estado se encuentra el coche.
 
   ### Formato de las tramas y protocolo
-  Las tramas se encuentran dentro de {} y envían una letra que indica el mensaje que se debe publicar y, en caso de necesitarlos, un numero después de un (:) para indicar el valor del dato necesario en dicho mensaje.
+  Las tramas se encuentran dentro de {} (que sirven para delimitar los mensajes) y envían una letra que indica el mensaje que se debe publicar y, en caso de necesitarlos, un numero después de un (:) para indicar el valor del dato necesario en dicho mensaje.
 * El ESP32 envía al Arduino:
   * {R} Ready: el ESP32 tiene WiFi y MQTT 
 Este mensaje se envia para que el robot sepa cuando esta conectado a internet y puede publicar, ya que hasta que no se puedan realizar estas dos acciones el coche no puede comenzar la vuelta
@@ -98,7 +99,7 @@ Este mensaje se envia para que el robot sepa cuando esta conectado a internet y 
 
 
 ## 7. Conclusiones
-  Como conclusión, en este trabajo se ha desarrollado un programa para controlar y comunicar un robot siguelineas y gestionar sus comunicaciones, para el cual se ha usado un sistema operativo en tiempo real (FreeRtos) y un protocolo de comunicacion (MQTT). Segun los resultados obtenidos se observa que el coche sigue bastante bien la linea y todos los problemas que se han tenido han podido ser resuletos.
+  Como conclusión, en este trabajo se ha desarrollado un programa para controlar y comunicar un robot siguelineas y gestionar sus comunicaciones, para el cual se ha usado un sistema operativo en tiempo real (FreeRtos) y un protocolo de comunicacion (MQTT). Segun los resultados obtenidos, se observa que el coche sigue bastante bien la linea y todos los problemas que se han tenido han podido ser resueltos.
   
 ## 8. Bibliografía y referencias
 [Enunciado de la practica](https://gitlab.eif.urjc.es/roberto.calvo/setr/-/wikis/P4FollowLine)  
