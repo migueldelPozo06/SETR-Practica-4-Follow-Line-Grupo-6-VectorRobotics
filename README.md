@@ -144,10 +144,20 @@ Este mensaje se envía para que el robot sepa cuando esta conectado a internet y
   * {E}	End: fin de la vuelta, corresponde a END_LAP	
 
 ## 5. Pruebas y resultados finales
+Las pruebas realizadas para probar el controlador y la comunicación del robot se ha realizado en el siguiente circuito:
 
+Se han conseguido el siguiente resultado después de ajustar el PD, esta versión no se sale de la linea y recorre el circuito en unos 10,5 segundos aproximadamente:
 
 ## 6. Problemas y dificultades
+En la practica se han encontrado varios problemas:
 
+1. Un problema que fue difícil de solucionar fue ajustar los tamaños de las pilas de las tareas de FreeRtos en el arduino, al estar la memoria tan limitada si no se gestionan bien los tamaños, el coche no funciona o tiene comportamientos inesperados, para solucionarlo se han ido ejecutando las tareas una a una hasta encontrar el tamaño de pila mínimo para que funcione correctamente.
+
+2. El problema que mas se ha tardado en arreglar es ajustar el PD, para arreglarlo se ha ido ajustando la velocidad y las constantes, primero se ha utilizado solo la parte proporcional y luego la parte derivativa, consiguiendo bajar el tiempo de unos 25 segundos a 10,5 segundos aproximadamente.
+
+3. Otro problema ha sido gestionar el paso de mensajes entre el Arduino y el Esp32, para evitar que los mensajes se envíen repetidamente, se obtiene el estado actual y si el estado siguiente a enviar es igual se ignora.
+
+4. Otro problema surgió cuando el robot terminaba la linea y las distancias eran erróneas, para solucionarlo se ha cambiado el lugar donde el obstáculo se detecta, antes se detectaba en la parte de comunicación y ahora se detecta antes de parar los motores en la parte de control y la comunicación solo envía los datos al servidor.
 
 ## 7. Conclusiones
   Como conclusión, en este trabajo se ha desarrollado un programa para controlar y comunicar un robot sigue lineas y gestionar sus comunicaciones, para el cual se ha usado un sistema operativo en tiempo real (FreeRtos) y un protocolo de comunicación (MQTT). Según los resultados obtenidos, se observa que el coche sigue bastante bien la linea y todos los problemas que se han tenido han podido ser resueltos.
