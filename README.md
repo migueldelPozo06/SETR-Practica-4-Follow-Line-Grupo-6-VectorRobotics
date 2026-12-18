@@ -44,14 +44,27 @@ Mensajes entre controladores y su significado:
   Esta práctica consiste en desarrollar un robot sigue líneas con comunicaciones IoT, formado por un Arduino UNO (que se encarga del movimiento del robot y de marcar el estado del robot) y un ESP32-CAM (encargado de recibir los estados y comunicarlos). El Arduino ejecuta las tareas de sensores y motores y, cuando ocurre un evento (inicio de vuelta, línea perdida, obstáculo...), se lo envía al ESP32 por el puerto serie. El ESP32 lo convierte en un mensaje JSON y lo publica por MQTT en el servidor de la asignatura.
   
 ## 2. Desarrollo del controlador de motores (Arduino)
+  ### Librerías
+  En esta parte del programa se utilizan las siguientes librerias:
+  **FreeRtos**, librería necesaria para poder utilizar un sistema operativo de tiempo real.
+  **FastLed**, libreria utilizada para poder controlar el led incluido en el robot.
 
+  ### Tareas
+  En esta parte del programa encontramos las siguientes tareas:
+  **UltrasonicSensor**: esta tarea calcula la distancia que hay entre el robot y un obstaculo frontal, en este caso sirve para saber si se ha terminado una vuelta al circuito.
+  **LedControl**: esta tarea sirve para controlar el color del led, es la tarea con menos prioridad, ya que el led es solo para depurar y saber si el robot ha perdido la linea, tambien se envian mensajes para notificar cuando se ha perdido y encontrado la linea.
+  **MotorsControl**: esta tarea se encarga de leer la lectura del sensor infrarrojos y utilizando un controlador PD (Proporcional-derivativo) se controla el movimiento y en caso de perdida de la linea la recuperacion de la linea. En este caso se ha utilizado un PD porque la parte integral hace que el coche no corrija el movimiento pasado un rato y con un PD se ha conseguido un movimiento bastante suave y que no pierde la linea en la mayoria de casos.
+  **SerialCommunication**: esta tarea se encarga de leer el estado de las tareas mencionadas y envia segun el caso una trama por serial al esp32 para que este microcontrolador pueda enviar el mensaje correspondiente al servidor, los mensajes enviados estan definidios en el apartado 4.
+
+  ### Comunicación entre tareas
+Las tareas se comunican utilizando variables globales compartidas definidas como volatile para evitar que el compilador aplique optimizaciones y pueda haber problemas al compartir valores entre tareas, aunque definir las variables como volatile no garantizan sincronización.
 
 ## 3. Desarrollo de la comunicación IoT (ESP32)
   ### Librerías
   En esta parte del código utilizamos solamente 3 librerías:
   * **WiFi.h**: que se usa para crear las conexiones a internet o siendo, mas específicos a nuestro caso, a eduroam.
   * **Adafruit_MQTT.h** y **Adafruit_MQTT_Client.h**: que son las librerías que nos permiten crear el cliente de MQTT y publicar los mensajes.
-  * **FreeRtos**, librería necesaria para poder utilizar un sistema operativo de tiempo real, en el caso del esp32 ya viene instalado, por lo que no se necesita añadir librerías externas.
+  * **FreeRtos**: librería necesaria para poder utilizar un sistema operativo de tiempo real, en el caso del esp32 ya viene instalado, por lo que no se necesita añadir librerías externas.
 
   ### Tareas
   En esta parte del código encontramos tres tareas: 
@@ -71,7 +84,7 @@ Mensajes entre controladores y su significado:
   ### Conexión y reconexión a internet
   Cuando el sistema se encuentra fuera de una vuelta, cada tarea MQTT comprueba su conexión y la recupera en caso de haberla perdido. Y durante la vuelta, si se produce un error al enviar un paquete, se reconecta a la red y intenta reconectarse antes de enviar el mensaje. Además, la conexión al Wifi requiere de un documento secrets.h que contenga a través de defines: el usuario visible (EAP_IDENTITY), el usuario de la cuenta de eduroam (EAP_USERNAME) y la contraseña de dicha cuenta (EAP_PASSWORD) con el fin de funcionar. Este archivo no se añadido por temas de seguridad
   
-## 4. Comunicación del los microcontroladores
+## 4. Comunicación de los microcontroladores
   Los microcontroladores se comunican entre ellos a través del uso de UART, debido a como recibimos el coche ya prediseñado se opto por este método ya que las conexiones del coche no permitían hacer uso del protocolo SPI, y los otros métodos eran mas complicados de lo necesario para la práctica.
 
   ### Conexión entre maquinas
