@@ -145,8 +145,13 @@ Este mensaje se envía para que el robot sepa cuando esta conectado a internet y
 
 ## 5. Pruebas y resultados finales
 Las pruebas realizadas para probar el controlador y la comunicación del robot se ha realizado en el siguiente circuito:
+<img width="4096" height="3072" alt="Circuito_practica_4" src="https://github.com/user-attachments/assets/01b2e158-7f8e-4cdb-bd92-2b2cfacea057" />
 
 Se han conseguido el siguiente resultado después de ajustar el PD, esta versión no se sale de la linea y recorre el circuito en unos 10,5 segundos aproximadamente:
+
+https://github.com/user-attachments/assets/43e49d17-0f30-4679-a48b-937b57dd9793
+
+
 
 ## 6. Problemas y dificultades
 En la practica se han encontrado varios problemas:
