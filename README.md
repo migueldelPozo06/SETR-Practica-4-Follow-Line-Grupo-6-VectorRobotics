@@ -45,19 +45,57 @@ Mensajes entre controladores y su significado:
   
 ## 2. Desarrollo del controlador de motores (Arduino)
   ### Librerías
-  En esta parte del programa se utilizan las siguientes librerias:
+  En esta parte del programa se utilizan las siguientes librerías:
   **FreeRtos**, librería necesaria para poder utilizar un sistema operativo de tiempo real.
-  **FastLed**, libreria utilizada para poder controlar el led incluido en el robot.
+  **FastLed**, librería utilizada para poder controlar el led incluido en el robot.
 
   ### Tareas
   En esta parte del programa encontramos las siguientes tareas:
-  **UltrasonicSensor**: esta tarea calcula la distancia que hay entre el robot y un obstaculo frontal, en este caso sirve para saber si se ha terminado una vuelta al circuito.
-  **LedControl**: esta tarea sirve para controlar el color del led, es la tarea con menos prioridad, ya que el led es solo para depurar y saber si el robot ha perdido la linea, tambien se envian mensajes para notificar cuando se ha perdido y encontrado la linea.
-  **MotorsControl**: esta tarea se encarga de leer la lectura del sensor infrarrojos y utilizando un controlador PD (Proporcional-derivativo) se controla el movimiento y en caso de perdida de la linea la recuperacion de la linea. En este caso se ha utilizado un PD porque la parte integral hace que el coche no corrija el movimiento pasado un rato y con un PD se ha conseguido un movimiento bastante suave y que no pierde la linea en la mayoria de casos.
-  **SerialCommunication**: esta tarea se encarga de leer el estado de las tareas mencionadas y envia segun el caso una trama por serial al esp32 para que este microcontrolador pueda enviar el mensaje correspondiente al servidor, los mensajes enviados estan definidios en el apartado 4.
+  **UltrasonicSensor**: esta tarea calcula la distancia que hay entre el robot y un obstáculo frontal, en este caso sirve para saber si se ha terminado una vuelta al circuito.
+  **LedControl**: esta tarea sirve para controlar el color del led, es la tarea con menos prioridad, ya que el led es solo para depurar y saber si el robot ha perdido la linea, también se envían mensajes para notificar cuando se ha perdido y encontrado la linea.
+  **MotorsControl**: esta tarea se encarga de leer la lectura del sensor infrarrojos y utilizando un controlador PD (Proporcional-derivativo) se controla el movimiento y en caso de perdida de la linea la recuperación de la linea. En este caso se ha utilizado un PD porque la parte integral hace que el coche no corrija el movimiento pasado un rato y con un PD se ha conseguido un movimiento bastante suave y que no pierde la linea en la mayoría de casos.
+  **SerialCommunication**: esta tarea se encarga de leer el estado de las tareas mencionadas y envía según el caso una trama por serial al esp32 para que este microcontrolador pueda enviar el mensaje correspondiente al servidor, los mensajes enviados están definidos en el apartado 4.
 
   ### Comunicación entre tareas
 Las tareas se comunican utilizando variables globales compartidas definidas como volatile para evitar que el compilador aplique optimizaciones y pueda haber problemas al compartir valores entre tareas, aunque definir las variables como volatile no garantizan sincronización.
+
+  ### Controlador
+Como se ha mencionado antes en este caso se ha utilizado un controlador PD (Proporcional-derivativo), que recibe los valores normalizados de la lectura del infrarrojo, siguiendo la siguiente formula:   
+error = -(valor_sensor_izquierdo + valor_sensor_derecho) / (valor_sensor_izquierdo + valor_sensor_central + valor_sensor_derecho).
+```c++
+sensor_sum = ir_left_local + ir_middle_local + ir_right_local;
+error = float(-ir_left_local + ir_right_local) / sensor_sum;
+```
+Utilizando este valor ahora se calcula el valor de la corrección:
+```c++
+pid_derivative = (error - last_error) / DT;
+correction = KP * error + KD * pid_derivative;
+last_error = error; // Error de la iteración anterior
+```
+Y luego aplicamos la corrección calculada de la siguiente manera, ademas de la corrección, también se aplica un factor que depende del error y que ayuda al robot a girar correctamente ya que reduce la velocidad a medida que el error aumenta:
+```c++
+abs_error = fabs(error);
+
+factor = 1.0f - (FACTOR * abs_error * abs_error);
+
+right_velocity = (INITIAL_VEL_RIGHT * factor) - correction;
+left_velocity = (INITIAL_VEL_LEFT * factor) + correction;
+```
+
+Ademas, como se permite la perdida de la linea también se ha implementado este código que se activa cuando se pierde la linea durante ciertas iteraciones definidas en una constante:
+```c++
+if (last_error < 0) {
+
+  right_velocity = INITIAL_VEL_RIGHT * TURN_FORWARD_FACTOR;
+  left_velocity = INITIAL_VEL_LEFT * TURN_REVERSE_FACTOR;
+
+} else {
+
+  right_velocity = INITIAL_VEL_RIGHT * TURN_REVERSE_FACTOR;
+  left_velocity = INITIAL_VEL_LEFT * TURN_FORWARD_FACTOR;
+
+}
+```
 
 ## 3. Desarrollo de la comunicación IoT (ESP32)
   ### Librerías
