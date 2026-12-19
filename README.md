@@ -10,11 +10,11 @@
   **FastLed**, librería utilizada para poder controlar el led incluido en el robot.
 
   ### Tareas
-  En esta parte del programa encontramos las siguientes tareas:
-  **UltrasonicSensor**: esta tarea calcula la distancia que hay entre el robot y un obstáculo frontal, en este caso sirve para saber si se ha terminado una vuelta al circuito.
-  **LedControl**: esta tarea sirve para controlar el color del led, es la tarea con menos prioridad, ya que el led es solo para depurar y saber si el robot ha perdido la linea, también se envían mensajes para notificar cuando se ha perdido y encontrado la linea.
-  **MotorsControl**: esta tarea se encarga de leer la lectura del sensor infrarrojos y utilizando un controlador PD (Proporcional-derivativo) se controla el movimiento y en caso de perdida de la linea la recuperación de la linea. En este caso se ha utilizado un PD porque la parte integral hace que el coche no corrija el movimiento pasado un rato y con un PD se ha conseguido un movimiento bastante suave y que no pierde la linea en la mayoría de casos.
-  **SerialCommunication**: esta tarea se encarga de leer el estado de las tareas mencionadas y envía según el caso una trama por serial al esp32 para que este microcontrolador pueda enviar el mensaje correspondiente al servidor, los mensajes enviados están definidos en el apartado 4.
+  En esta parte del programa encontramos las siguientes tareas:  
+ * **UltrasonicSensor**, con prioridad 2 y periodo 30 ms: esta tarea calcula la distancia que hay entre el robot y un obstáculo frontal, en este caso sirve para saber si se ha terminado una vuelta al circuito.  
+  *  **LedControl**, con prioridad 0 y periodo 200 ms: esta tarea sirve para controlar el color del led, es la tarea con menos prioridad, ya que el led es solo para depurar y saber si el robot ha perdido la linea, también se envían mensajes para notificar cuando se ha perdido y encontrado la linea.  
+  *  **MotorsControl**, con prioridad 3 y periodo 25 ms: esta tarea se encarga de leer la lectura del sensor infrarrojos y utilizando un controlador PD (Proporcional-derivativo) se controla el movimiento y en caso de perdida de la linea la recuperación de la linea. En este caso se ha utilizado un PD porque la parte integral hace que el coche no corrija el movimiento pasado un rato y con un PD se ha conseguido un movimiento bastante suave y que no pierde la linea en la mayoría de casos.  
+ * **SerialCommunication**, con prioridad 1 y periodo 100 ms: esta tarea se encarga de leer el estado de las tareas mencionadas y envía según el caso una trama por serial al esp32 para que este microcontrolador pueda enviar el mensaje correspondiente al servidor, los mensajes enviados están definidos en el apartado 4.  
 
   ### Comunicación entre tareas
 Las tareas se comunican utilizando variables globales compartidas definidas como volatile para evitar que el compilador aplique optimizaciones y pueda haber problemas al compartir valores entre tareas, aunque definir las variables como volatile no garantizan sincronización.
@@ -66,9 +66,9 @@ if (last_error < 0) {
 
   ### Tareas
   En esta parte del código encontramos tres tareas: 
-  * **taskSerial**, con prioridad 2: Que se encarga de la comunicación entre el Arduino y el ESP32, recibiendo los mensajes para saber que publicar y comunicándole al arduino cuando esta el sistema conectado al wifi y a MQTT.  
-  * **taskMQTTHigh**, con prioridad 1: Que se encarga de publicar los mensajes mas importantes: START_LAP, LINE_LOST, LINE_FOUND, OBSTACLE_DETECTED y END_LAP.  
-  * **taskMQTTLow**, con prioridad 0: Que se encarga de publicar los mensajes menos importantes: PING, VISIBLE_LINE, INIT_LINE_SEARCH y STOP_LINE_SEARCH.  
+  * **taskSerial**, con prioridad 2 y periodo 10 ms: Que se encarga de la comunicación entre el Arduino y el ESP32, recibiendo los mensajes para saber que publicar y comunicándole al arduino cuando esta el sistema conectado al wifi y a MQTT.  
+  * **taskMQTTHigh**, con prioridad 1 y periodo 20 ms: Que se encarga de publicar los mensajes mas importantes: START_LAP, LINE_LOST, LINE_FOUND, OBSTACLE_DETECTED y END_LAP.  
+  * **taskMQTTLow**, con prioridad 0 y periodo 50 ms: Que se encarga de publicar los mensajes menos importantes: PING, VISIBLE_LINE, INIT_LINE_SEARCH y STOP_LINE_SEARCH.  
 
   Otra información importante acerca de las tareas incluye que la taskSerial tiene la prioridad mas alta debido a la importancia de no perder tramas del Arduino, y que cada tarea MQTT tiene su propio cliente y publicador lo que permite tener dos clientes independientes de MQTT, evitando tener un mismo objeto de comunicación MQTT.
 
@@ -110,8 +110,6 @@ Las pruebas realizadas para probar el controlador y la comunicación del robot s
 Se han conseguido el siguiente resultado después de ajustar el PD, esta versión no se sale de la linea y recorre el circuito en unos 10,5 segundos aproximadamente:
 
 https://github.com/user-attachments/assets/43e49d17-0f30-4679-a48b-937b57dd9793
-
-
 
 ## 6. Problemas y dificultades
 En la practica se han encontrado varios problemas:
