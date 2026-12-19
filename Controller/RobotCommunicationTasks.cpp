@@ -36,6 +36,7 @@ String receiveSerialMessage() {
     return "";
 }
 
+
 void SerialCommunication(void *parameter) {
     
     (void) parameter;
@@ -44,14 +45,14 @@ void SerialCommunication(void *parameter) {
     CommunicationStates communicationState = WAIT;
     CommunicationStates lastCommunicationState = WAIT;
     float percentage = 0.0f;
-    bool obstacle_sent = false;
-    bool is_start_send = false;
+    bool last_obstacle_detected = false;
+    bool is_start_send = false, is_end_send = false;
     char buffer[12];
-    bool local_event_line_lost, local_event_init_search, local_event_stop_search, local_event_line_found;
-    bool end_sent = false;
+    bool local_event_init_search, local_event_stop_search;
 
     while (1) {
-
+      
+      // Code block to determine whether the ESP32 has connected to the server
       if (!is_esp_connected) {
         if (receiveSerialMessage() == "R") {
           is_esp_connected = true;
@@ -62,25 +63,22 @@ void SerialCommunication(void *parameter) {
         }
       } 
 
-      local_event_line_lost = event_line_lost;
       local_event_init_search = event_init_search;
       local_event_stop_search = event_stop_search;
-      local_event_line_found = event_line_found;
 
-      if (obstacle_distance <= 0 || obstacle_distance >= MIN_DISTANCE) {
-          obstacle_sent = false;
-      }
-
+      // Code that selects the state for sending a message
       if (!is_start_send) {
         communicationState = START;
         is_start_send = true;
 
-      } else if (communicationState == END && end_sent) {
+      } else if (communicationState == END) {
+        communicationState = END;
+
+      } else if (communicationState == VISIBLE) {
         communicationState = VISIBLE;
 
-      } else if (is_obstacle_detected && !obstacle_sent) {
+      } else if (is_obstacle_detected && !last_obstacle_detected) {
         communicationState = OBSTACLE;
-        is_obstacle_detected = false;
 
       } else if (local_event_init_search) {
         communicationState = LOST;
@@ -92,32 +90,38 @@ void SerialCommunication(void *parameter) {
 
       }
 
-      if ((communicationState != lastCommunicationState && communicationState != WAIT) ||
+      if ((communicationState != lastCommunicationState && 
+          communicationState != WAIT) ||
           communicationState == END ||
           communicationState == VISIBLE) {
         switch (communicationState) {
+          // State that sends START when beginning the lap
           case START:
             sendSerialMessage("S");
             break;
+          // State that sends LOST and INIT upon losing the line 
+          // and beginning to search for it
           case LOST:
             sendSerialMessage("L");
             sendSerialMessage("I");
             break;
+          // State that sends STOP and FOUND 
+          // when stopping the search and finding the line
           case FOUND:
             sendSerialMessage("T");
             sendSerialMessage("F");
             break;
+          // State that sends OBSTACLE upon detecting an obstacle
           case OBSTACLE:
 
             snprintf(buffer, sizeof(buffer), "O:%d",
                     (int)obstacle_distance);
 
             sendSerialMessage(buffer);
-
-            obstacle_sent = true;
             communicationState = END;
             break;
-
+          // Status sent (visible) upon detecting an obstacle, 
+          // including the percentage of times the line has been lost.
           case VISIBLE:
             percentage = 0.0f;
 
@@ -134,19 +138,23 @@ void SerialCommunication(void *parameter) {
             total_line_estimations = 0;
             communicationState = WAIT;
             break;
+          // State that sends END upon completing the first round
           case END:
-              if (!end_sent) {
-                  sendSerialMessage("E");
-                  end_sent = true;
-              }
-              communicationState = END;
+            if (!is_end_send) {
+              sendSerialMessage("E");
+              is_end_send = true;
+            }
+            
+            communicationState = VISIBLE;
             break;
           default:
             break;
         }
-
+        // Update the last communication state to detect state changes
         lastCommunicationState = communicationState;
       }
+    // Update the previous state of the obstacle sensor
+    last_obstacle_detected = is_obstacle_detected;
 
     vTaskDelay(pdMS_TO_TICKS(100));
   }

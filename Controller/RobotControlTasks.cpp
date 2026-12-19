@@ -95,16 +95,18 @@ void MotorsControl(void *parameter) {
       (ir_middle_local >= IR_SENSOR_THRESHOLD) ||
       (ir_right_local >= IR_SENSOR_THRESHOLD);
 
-    if (local_obstacle_distance >= 0 && local_obstacle_distance <= MIN_DISTANCE) {
+    if (local_obstacle_distance >= 0 && 
+        local_obstacle_distance <= MIN_DISTANCE) {
         controlMotors(0, 0);
         is_obstacle_detected = true;
         xSemaphoreTake(obstacle_mutex, portMAX_DELAY);
+        is_obstacle_detected = false;
     }
 
     switch (controlState) {
 
       case ADVANCE:
-
+        // Code to calculate the correction using the PD
         sensor_sum = ir_left_local + ir_middle_local + ir_right_local;
 
         if (is_line_detected && sensor_sum > 0) {
@@ -125,6 +127,7 @@ void MotorsControl(void *parameter) {
 
         abs_error = fabs(error);
 
+        // Factor for reducing speed on curves
         factor = 1.0f - (FACTOR * abs_error * abs_error);
 
         right_velocity = (INITIAL_VEL_RIGHT * factor) - correction;
@@ -149,6 +152,9 @@ void MotorsControl(void *parameter) {
 
       case SEARCHING:
 
+        // Recovery mechanism: this consists of attempting to return 
+        // to the line by turning in the direction opposite 
+        // to the one in which the line was lost.
         if (last_error < 0) {
 
           right_velocity = INITIAL_VEL_RIGHT * TURN_FORWARD_FACTOR;
@@ -183,11 +189,22 @@ void MotorsControl(void *parameter) {
 
     }
 
-    if (right_velocity > 255) right_velocity = 255;
-    if (right_velocity < -255) right_velocity = -255;
+    // Limit speed between -255 and 255
+    if (right_velocity > 255) {
+      right_velocity = 255;
+    }
 
-    if (left_velocity > 255) left_velocity = 255;
-    if (left_velocity < -255) left_velocity = -255;
+    if (right_velocity < -255) { 
+      right_velocity = -255;
+    }
+
+    if (left_velocity > 255) {
+       left_velocity = 255;
+    }
+
+    if (left_velocity < -255) { 
+      left_velocity = -255;
+    }
 
     controlMotors(right_velocity, left_velocity);
 

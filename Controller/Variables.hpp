@@ -16,8 +16,8 @@
 #define MIN_DISTANCE 10
 
 // Actuators
-#define KP 260
-#define KD 16
+#define KP 260 // 200 //150 //100 //130
+#define KD 16 //8 //50 //4
 
 // Enable/Disable motor control.
 //  HIGH: motor control enabled
@@ -35,17 +35,17 @@
 #define PIN_Motor_BIN_1 8
 // PIN_Motor_PWMB: Analog output [0-255]. It provides speed.
 #define PIN_Motor_PWMB 6
-#define INITIAL_VEL_RIGHT 160
-#define INITIAL_VEL_LEFT 160
+#define INITIAL_VEL_RIGHT 160 //175 // 160 //130 //90 //85
+#define INITIAL_VEL_LEFT 160 //175 // 160 //130 //100 //90 //85
 
 #define TURN_FORWARD_FACTOR 1.0
 #define TURN_REVERSE_FACTOR -0.35
 
-#define FACTOR 0.6f
+#define FACTOR 0.6f // 0.6f
 #define MOTORS_CONTROL_DELAY 25
 #define DT (MOTORS_CONTROL_DELAY/1000.0f);
 #define IR_SENSOR_THRESHOLD 500
-#define SEARCHING_COUNTER_THRESHOLD 2
+#define SEARCHING_COUNTER_THRESHOLD 2 // 5
 #define ADVANCE_COUNTER_THRESHOLD 1
 
 #define PIN_RBGLED 4
