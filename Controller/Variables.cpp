@@ -11,6 +11,5 @@ volatile bool is_obstacle_detected = false;
 
 SemaphoreHandle_t mutex_init = NULL;
 SemaphoreHandle_t obstacle_mutex = NULL;
-SemaphoreHandle_t event_mutex = NULL;
 
 CRGB leds[NUM_LEDS];
