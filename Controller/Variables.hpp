@@ -69,7 +69,6 @@ enum CommunicationStates {
 
 // Global variables
 extern volatile float obstacle_distance;
-
 extern volatile bool is_line_detected;
 extern int line_detected;
 extern int total_line_estimations;
