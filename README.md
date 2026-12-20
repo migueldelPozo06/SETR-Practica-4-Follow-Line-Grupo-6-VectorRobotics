@@ -1,6 +1,6 @@
 # SETR-Practica-4-Follow-Line-Grupo-6-VectorRobotics  
 
-Miguel Ángel del Pozo García
+Miguel Ángel del Pozo García  
 Alejandro López Sánchez
 
 ## 1. Introducción
