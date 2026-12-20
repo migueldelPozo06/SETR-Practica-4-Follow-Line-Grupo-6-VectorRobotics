@@ -1,5 +1,8 @@
 # SETR-Practica-4-Follow-Line-Grupo-6-VectorRobotics  
 
+Miguel Ángel del Pozo García
+Alejandro López Sánchez
+
 ## 1. Introducción
   Esta práctica consiste en desarrollar un robot sigue líneas con comunicaciones IoT, formado por un Arduino UNO (que se encarga del movimiento del robot y de marcar el estado del robot) y un ESP32-CAM (encargado de recibir los estados y comunicarlos). El Arduino ejecuta las tareas de sensores y motores y, cuando ocurre un evento (inicio de vuelta, línea perdida, obstáculo...), se lo envía al ESP32 por el puerto serie. El ESP32 lo convierte en un mensaje JSON y lo publica por MQTT en el servidor de la asignatura.
   
