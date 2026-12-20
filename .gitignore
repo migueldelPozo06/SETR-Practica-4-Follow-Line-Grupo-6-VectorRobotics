@@ -1,0 +1,10 @@
+# Archivos de configuración y secretos
+secrets.h
+
+# Archivos temporales
+*.tmp
+*.log
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
