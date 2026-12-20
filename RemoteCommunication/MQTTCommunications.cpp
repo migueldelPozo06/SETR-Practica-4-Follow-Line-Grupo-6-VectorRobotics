@@ -1,7 +1,7 @@
 #include "WiFi.h"
 #include "Adafruit_MQTT.h"
 #include "Adafruit_MQTT_Client.h"
-#include "MQTTComunications.hpp"
+#include "MQTTCommunications.hpp"
 #include "secrets.h" //Archivo donde se guarda el email a usar y la contraseña
 
 const char* ssid = "eduroam";

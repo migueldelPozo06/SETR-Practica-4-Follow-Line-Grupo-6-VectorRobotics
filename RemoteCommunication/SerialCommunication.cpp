@@ -1,6 +1,6 @@
-#include "SerialComunication.hpp"
+#include "SerialCommunication.hpp"
 #include "WiFi.h"
-#include "MQTTComunications.hpp"
+#include "MQTTCommunications.hpp"
 
 #define RXD2 33
 #define TXD2 4

@@ -1,5 +1,5 @@
-#include "MQTTComunications.hpp"
-#include "SerialComunication.hpp"
+#include "MQTTCommunications.hpp"
+#include "SerialCommunication.hpp"
 
 void setup() {
   Serial.begin(115200);
