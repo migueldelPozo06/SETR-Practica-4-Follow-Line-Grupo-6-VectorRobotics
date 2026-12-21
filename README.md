@@ -116,6 +116,8 @@ Se han conseguido el siguiente resultado después de ajustar el PD, esta versió
 
 https://github.com/user-attachments/assets/43e49d17-0f30-4679-a48b-937b57dd9793
 
+Tambien se ha desarrollado una version 2, que es un poco mas inestable pero completa el circuito en unos 9,5 segundos.
+
 ## 6. Problemas y dificultades
 En la practica se han encontrado varios problemas:
 
